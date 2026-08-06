@@ -1,0 +1,108 @@
+---
+title: "Shiny declarations verification"
+format:
+  html:
+    toc: true
+    toc-depth: 2
+    toc-location: left
+---
+
+Running with `DeclareDesignZero`
+
+## Purpose
+
+This report runs each declaration that has `include_in_shiny = TRUE`, saves a diagnosis object, and reports any failures so the run continues.
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(error = TRUE, collapse = TRUE)
+library(pacman)
+# remotes::install_github("DeclareDesign/fabricatrZero")
+# remotes::install_github("DeclareDesign/DeclareDesignZero")
+
+# library(DeclareDesign) 
+library(fabricatrZero) 
+library(DeclareDesignZero) 
+library(estimatr) 
+library(randomizr) 
+
+# remotes::install_github("DeclareDesign/rdss")
+# remotes::install_github("szonszein/interference")
+
+pacman::p_load(broom, 
+               metafor, 
+               spdep, rdrobust, readr, dplyr, purrr, margins, lme4, CausalQueries, MatchIt, cjoint, bbmle, rstan, rstanarm, 
+               DIDmultiplegt, 
+               # interference, 
+               tidyr)
+
+# Required so tidy() finds tidy.margins when declaration_11.5 (and similar) run
+if (requireNamespace("broom", quietly = TRUE)) library(broom)
+if (requireNamespace("margins", quietly = TRUE)) library(margins)
+sims <- 500
+```
+
+## Scripts to run
+
+
+```{r list-scripts, cache = FALSE}
+
+designs_meta <- readr::read_csv("designs_metadata.csv", show_col_types = FALSE)
+
+to_run <- designs_meta %>%
+  filter(include_in_shiny %in% c(TRUE, "TRUE", "true")) %>%
+  mutate(
+    decl_path = declaration_file,
+    design_name = sub("\\.R$", "", basename(declaration_file))
+  )
+
+```
+
+## Run each declaration in turn
+
+Each design has a heading below (in the TOC). Warnings from estimators (NaNs, non-convergence, dplyr deprecations) are suppressed in the report; we keep a short count. On error we print one short line and continue.
+
+```{r verify, cache = FALSE, results = "asis", warning = FALSE, message = FALSE}
+caseload <- sort(to_run$design_name)
+
+# caseload <- c("declaration_7.1", "declaration_18.2")
+sims <- 500
+
+short_msg <- function(x, n = 160) {
+  x <- gsub("\\s+", " ", as.character(x)[1])
+  if (nchar(x) <= n) x else paste0(substr(x, 1, n - 1), "…")
+}
+
+for (i in caseload) {
+  cat("\n## ", i, "\n\n", sep = "")
+  warn_msgs <- character(0)
+  out <- tryCatch(
+    withCallingHandlers(
+      {
+        suppressPackageStartupMessages(
+          source(paste0("declarations/", i, ".R"), keep.source = FALSE)
+        )
+        design <- get(i)
+        diagnosis <- suppressWarnings(diagnose_design(design, sims = sims))
+        readr::write_rds(diagnosis, paste0("diagnoses/diagnosis_", i, ".rds"))
+        if (length(warn_msgs) == 0) {
+          "OK"
+        } else {
+          u <- unique(warn_msgs)
+          paste0(
+            "OK (", length(warn_msgs), " warnings; e.g. ",
+            short_msg(u[1]),
+            if (length(u) > 1) paste0(" [+", length(u) - 1, " distinct]") else "",
+            ")"
+          )
+        }
+      },
+      warning = function(w) {
+        warn_msgs <<- c(warn_msgs, conditionMessage(w))
+        invokeRestart("muffleWarning")
+      }
+    ),
+    error = function(e) paste0("**FAILED:** ", short_msg(conditionMessage(e)))
+  )
+  cat(out, "\n\n")
+}
+```

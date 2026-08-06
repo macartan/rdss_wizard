@@ -1,0 +1,1253 @@
+<!DOCTYPE html>
+
+<html>
+
+<head>
+
+<meta charset="utf-8" />
+<meta name="generator" content="pandoc" />
+<meta http-equiv="X-UA-Compatible" content="IE=EDGE" />
+
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+
+
+
+<title>fabricatrZero: what changes, what does not, and why</title>
+
+<script>// Pandoc 2.9 adds attributes on both header and div. We remove the former (to
+// be compatible with the behavior of Pandoc < 2.8).
+document.addEventListener('DOMContentLoaded', function(e) {
+  var hs = document.querySelectorAll("div.section[class*='level'] > :first-child");
+  var i, h, a;
+  for (i = 0; i < hs.length; i++) {
+    h = hs[i];
+    if (!/^h[1-6]$/i.test(h.tagName)) continue;  // it should be a header h1-h6
+    a = h.attributes;
+    while (a.length > 0) h.removeAttribute(a[0].name);
+  }
+});
+</script>
+
+<style type="text/css">
+code{white-space: pre-wrap;}
+span.smallcaps{font-variant: small-caps;}
+span.underline{text-decoration: underline;}
+div.column{display: inline-block; vertical-align: top; width: 50%;}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+</style>
+
+
+
+<style type="text/css">
+code {
+white-space: pre;
+}
+.sourceCode {
+overflow: visible;
+}
+</style>
+<style type="text/css" data-origin="pandoc">
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+{ counter-reset: source-line 0; }
+pre.numberSource code > span
+{ position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+{ content: counter(source-line);
+position: relative; left: -1em; text-align: right; vertical-align: baseline;
+border: none; display: inline-block;
+-webkit-touch-callout: none; -webkit-user-select: none;
+-khtml-user-select: none; -moz-user-select: none;
+-ms-user-select: none; user-select: none;
+padding: 0 4px; width: 4em;
+color: #aaaaaa;
+}
+pre.numberSource { margin-left: 3em; border-left: 1px solid #aaaaaa; padding-left: 4px; }
+div.sourceCode
+{ }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+code span.al { color: #ff0000; font-weight: bold; } 
+code span.an { color: #60a0b0; font-weight: bold; font-style: italic; } 
+code span.at { color: #7d9029; } 
+code span.bn { color: #40a070; } 
+code span.bu { color: #008000; } 
+code span.cf { color: #007020; font-weight: bold; } 
+code span.ch { color: #4070a0; } 
+code span.cn { color: #880000; } 
+code span.co { color: #60a0b0; font-style: italic; } 
+code span.cv { color: #60a0b0; font-weight: bold; font-style: italic; } 
+code span.do { color: #ba2121; font-style: italic; } 
+code span.dt { color: #902000; } 
+code span.dv { color: #40a070; } 
+code span.er { color: #ff0000; font-weight: bold; } 
+code span.ex { } 
+code span.fl { color: #40a070; } 
+code span.fu { color: #06287e; } 
+code span.im { color: #008000; font-weight: bold; } 
+code span.in { color: #60a0b0; font-weight: bold; font-style: italic; } 
+code span.kw { color: #007020; font-weight: bold; } 
+code span.op { color: #666666; } 
+code span.ot { color: #007020; } 
+code span.pp { color: #bc7a00; } 
+code span.sc { color: #4070a0; } 
+code span.ss { color: #bb6688; } 
+code span.st { color: #4070a0; } 
+code span.va { color: #19177c; } 
+code span.vs { color: #4070a0; } 
+code span.wa { color: #60a0b0; font-weight: bold; font-style: italic; } 
+</style>
+<script>
+// apply pandoc div.sourceCode style to pre.sourceCode instead
+(function() {
+  var sheets = document.styleSheets;
+  for (var i = 0; i < sheets.length; i++) {
+    if (sheets[i].ownerNode.dataset["origin"] !== "pandoc") continue;
+    try { var rules = sheets[i].cssRules; } catch (e) { continue; }
+    var j = 0;
+    while (j < rules.length) {
+      var rule = rules[j];
+      // check if there is a div.sourceCode rule
+      if (rule.type !== rule.STYLE_RULE || rule.selectorText !== "div.sourceCode") {
+        j++;
+        continue;
+      }
+      var style = rule.style.cssText;
+      // check if color or background-color is set
+      if (rule.style.color === '' && rule.style.backgroundColor === '') {
+        j++;
+        continue;
+      }
+      // replace div.sourceCode by a pre.sourceCode rule
+      sheets[i].deleteRule(j);
+      sheets[i].insertRule('pre.sourceCode{' + style + '}', j);
+    }
+  }
+})();
+</script>
+
+
+
+
+<style type="text/css">body {
+background-color: #fff;
+margin: 1em auto;
+max-width: 700px;
+overflow: visible;
+padding-left: 2em;
+padding-right: 2em;
+font-family: "Open Sans", "Helvetica Neue", Helvetica, Arial, sans-serif;
+font-size: 14px;
+line-height: 1.35;
+}
+#TOC {
+clear: both;
+margin: 0 0 10px 10px;
+padding: 4px;
+width: 400px;
+border: 1px solid #CCCCCC;
+border-radius: 5px;
+background-color: #f6f6f6;
+font-size: 13px;
+line-height: 1.3;
+}
+#TOC .toctitle {
+font-weight: bold;
+font-size: 15px;
+margin-left: 5px;
+}
+#TOC ul {
+padding-left: 40px;
+margin-left: -1.5em;
+margin-top: 5px;
+margin-bottom: 5px;
+}
+#TOC ul ul {
+margin-left: -2em;
+}
+#TOC li {
+line-height: 16px;
+}
+table {
+margin: 1em auto;
+border-width: 1px;
+border-color: #DDDDDD;
+border-style: outset;
+border-collapse: collapse;
+}
+table th {
+border-width: 2px;
+padding: 5px;
+border-style: inset;
+}
+table td {
+border-width: 1px;
+border-style: inset;
+line-height: 18px;
+padding: 5px 5px;
+}
+table, table th, table td {
+border-left-style: none;
+border-right-style: none;
+}
+table thead, table tr.even {
+background-color: #f7f7f7;
+}
+p {
+margin: 0.5em 0;
+}
+blockquote {
+background-color: #f6f6f6;
+padding: 0.25em 0.75em;
+}
+hr {
+border-style: solid;
+border: none;
+border-top: 1px solid #777;
+margin: 28px 0;
+}
+dl {
+margin-left: 0;
+}
+dl dd {
+margin-bottom: 13px;
+margin-left: 13px;
+}
+dl dt {
+font-weight: bold;
+}
+ul {
+margin-top: 0;
+}
+ul li {
+list-style: circle outside;
+}
+ul ul {
+margin-bottom: 0;
+}
+pre, code {
+background-color: #f7f7f7;
+border-radius: 3px;
+color: #333;
+white-space: pre-wrap; 
+}
+pre {
+border-radius: 3px;
+margin: 5px 0px 10px 0px;
+padding: 10px;
+}
+pre:not([class]) {
+background-color: #f7f7f7;
+}
+code {
+font-family: Consolas, Monaco, 'Courier New', monospace;
+font-size: 85%;
+}
+p > code, li > code {
+padding: 2px 0px;
+}
+div.figure {
+text-align: center;
+}
+img {
+background-color: #FFFFFF;
+padding: 2px;
+border: 1px solid #DDDDDD;
+border-radius: 3px;
+border: 1px solid #CCCCCC;
+margin: 0 5px;
+}
+h1 {
+margin-top: 0;
+font-size: 35px;
+line-height: 40px;
+}
+h2 {
+border-bottom: 4px solid #f7f7f7;
+padding-top: 10px;
+padding-bottom: 2px;
+font-size: 145%;
+}
+h3 {
+border-bottom: 2px solid #f7f7f7;
+padding-top: 10px;
+font-size: 120%;
+}
+h4 {
+border-bottom: 1px solid #f7f7f7;
+margin-left: 8px;
+font-size: 105%;
+}
+h5, h6 {
+border-bottom: 1px solid #ccc;
+font-size: 105%;
+}
+a {
+color: #0033dd;
+text-decoration: none;
+}
+a:hover {
+color: #6666ff; }
+a:visited {
+color: #800080; }
+a:visited:hover {
+color: #BB00BB; }
+a[href^="http:"] {
+text-decoration: underline; }
+a[href^="https:"] {
+text-decoration: underline; }
+
+code > span.kw { color: #555; font-weight: bold; } 
+code > span.dt { color: #902000; } 
+code > span.dv { color: #40a070; } 
+code > span.bn { color: #d14; } 
+code > span.fl { color: #d14; } 
+code > span.ch { color: #d14; } 
+code > span.st { color: #d14; } 
+code > span.co { color: #888888; font-style: italic; } 
+code > span.ot { color: #007020; } 
+code > span.al { color: #ff0000; font-weight: bold; } 
+code > span.fu { color: #900; font-weight: bold; } 
+code > span.er { color: #a61717; background-color: #e3d2d2; } 
+</style>
+
+
+
+
+</head>
+
+<body>
+
+
+
+
+<h1 class="title toc-ignore">fabricatrZero: what changes, what does not,
+and why</h1>
+
+
+
+<div class="sourceCode" id="cb1"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" tabindex="-1"></a><span class="fu">library</span>(fabricatrZero)</span></code></pre></div>
+<div id="the-short-version" class="section level2">
+<h2>The short version</h2>
+<p>fabricatrZero is a ground-up rewrite of fabricatr with the same
+public API. Every exported function has the same name and, with a
+handful of exceptions catalogued below, the same signature and the same
+behavior. The rewrite is about 600 lines of R across eight files,
+against roughly 3,200 lines in fabricatr. It depends on dplyr, tibble,
+purrr, and rlang, and it does not carry fabricatr’s custom workspace and
+evaluation machinery.</p>
+<p>Two things motivated it. The first is speed: fabricate() sits in the
+innermost loop of every DeclareDesign simulation, so a constant factor
+there is a constant factor on every diagnosis anyone runs. The second is
+durability: fabricatr reaches deep into rlang internals to manage its
+evaluation environment, and that surface has broken more than once when
+rlang changed underneath it. fabricatrZero evaluates each column
+expression with a single <code>rlang::eval_tidy()</code> call against a
+plain named list, which is both the fastest and the least fragile thing
+available.</p>
+<p>The headline for a collaborator porting an existing script: almost
+nothing changes. The rest of this vignette shows what stays the same,
+what moves, and why.</p>
+</div>
+<div id="getting-it" class="section level2">
+<h2>Getting it</h2>
+<p>The repository is private, so there are two routes depending on
+whether you have access to it.</p>
+<p>If you are a member of the DeclareDesign organisation on GitHub,
+install from source and ask for the vignette to be built:</p>
+<div class="sourceCode" id="cb2"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" tabindex="-1"></a><span class="co"># install.packages(&quot;remotes&quot;)</span></span>
+<span id="cb2-2"><a href="#cb2-2" tabindex="-1"></a>remotes<span class="sc">::</span><span class="fu">install_github</span>(<span class="st">&quot;DeclareDesign/fabricatrZero&quot;</span>, <span class="at">build_vignettes =</span> <span class="cn">TRUE</span>)</span></code></pre></div>
+<p>The install needs a GitHub personal access token to see a private
+repository. If you do not already have one configured,
+<code>usethis::create_github_token()</code> opens the page to make one
+and <code>gitcreds::gitcreds_set()</code> stores it.</p>
+<p>If you do not have repository access, install the source tarball you
+were sent, which carries the vignette already built:</p>
+<div class="sourceCode" id="cb3"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" tabindex="-1"></a><span class="fu">install.packages</span>(<span class="st">&quot;fabricatrZero_0.1.0.tar.gz&quot;</span>, <span class="at">repos =</span> <span class="cn">NULL</span>, <span class="at">type =</span> <span class="st">&quot;source&quot;</span>)</span></code></pre></div>
+<p>Either way:</p>
+<div class="sourceCode" id="cb4"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" tabindex="-1"></a><span class="fu">library</span>(fabricatrZero)              <span class="co"># in place of library(fabricatr)</span></span>
+<span id="cb4-2"><a href="#cb4-2" tabindex="-1"></a><span class="fu">vignette</span>(<span class="st">&quot;fabricatrZero&quot;</span>)           <span class="co"># this document</span></span></code></pre></div>
+<p>Both packages export the same function names, so attach only one of
+them at a time. If you have fabricatr loaded in the same session,
+restart R before switching.</p>
+</div>
+<div id="what-does-not-change" class="section level2">
+<h2>What does not change</h2>
+<p>Everything in this section is byte-identical code between the two
+packages.</p>
+<p>Flat fabrication, with each column able to see the ones defined
+before it:</p>
+<div class="sourceCode" id="cb5"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" tabindex="-1"></a><span class="fu">fabricate</span>(<span class="at">N =</span> <span class="dv">6</span>, <span class="at">U =</span> <span class="fu">rnorm</span>(N), <span class="at">X =</span> <span class="fu">rbinom</span>(N, <span class="dv">1</span>, <span class="fl">0.5</span>), <span class="at">Y =</span> U <span class="sc">+</span> <span class="fl">0.5</span> <span class="sc">*</span> X)</span>
+<span id="cb5-2"><a href="#cb5-2" tabindex="-1"></a><span class="co">#&gt; # A tibble: 6 × 4</span></span>
+<span id="cb5-3"><a href="#cb5-3" tabindex="-1"></a><span class="co">#&gt;   ID         U     X      Y</span></span>
+<span id="cb5-4"><a href="#cb5-4" tabindex="-1"></a><span class="co">#&gt;   &lt;chr&gt;  &lt;dbl&gt; &lt;int&gt;  &lt;dbl&gt;</span></span>
+<span id="cb5-5"><a href="#cb5-5" tabindex="-1"></a><span class="co">#&gt; 1 1      1.37      1  1.87 </span></span>
+<span id="cb5-6"><a href="#cb5-6" tabindex="-1"></a><span class="co">#&gt; 2 2     -0.565     0 -0.565</span></span>
+<span id="cb5-7"><a href="#cb5-7" tabindex="-1"></a><span class="co">#&gt; 3 3      0.363     0  0.363</span></span>
+<span id="cb5-8"><a href="#cb5-8" tabindex="-1"></a><span class="co">#&gt; 4 4      0.633     1  1.13 </span></span>
+<span id="cb5-9"><a href="#cb5-9" tabindex="-1"></a><span class="co">#&gt; 5 5      0.404     1  0.904</span></span>
+<span id="cb5-10"><a href="#cb5-10" tabindex="-1"></a><span class="co">#&gt; 6 6     -0.106     0 -0.106</span></span></code></pre></div>
+<p>Hierarchy. A second <code>add_level()</code> nests inside the first,
+exactly as in fabricatr:</p>
+<div class="sourceCode" id="cb6"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb6-1"><a href="#cb6-1" tabindex="-1"></a><span class="fu">fabricate</span>(</span>
+<span id="cb6-2"><a href="#cb6-2" tabindex="-1"></a>  <span class="at">villages =</span> <span class="fu">add_level</span>(<span class="at">N =</span> <span class="dv">3</span>, <span class="at">v_income =</span> <span class="fu">rnorm</span>(N)),</span>
+<span id="cb6-3"><a href="#cb6-3" tabindex="-1"></a>  <span class="at">citizens =</span> <span class="fu">add_level</span>(<span class="at">N =</span> <span class="dv">2</span>, <span class="at">income =</span> v_income <span class="sc">+</span> <span class="fu">rnorm</span>(N))</span>
+<span id="cb6-4"><a href="#cb6-4" tabindex="-1"></a>)</span>
+<span id="cb6-5"><a href="#cb6-5" tabindex="-1"></a><span class="co">#&gt; # A tibble: 6 × 4</span></span>
+<span id="cb6-6"><a href="#cb6-6" tabindex="-1"></a><span class="co">#&gt;   villages v_income citizens income</span></span>
+<span id="cb6-7"><a href="#cb6-7" tabindex="-1"></a><span class="co">#&gt;   &lt;chr&gt;       &lt;dbl&gt; &lt;chr&gt;     &lt;dbl&gt;</span></span>
+<span id="cb6-8"><a href="#cb6-8" tabindex="-1"></a><span class="co">#&gt; 1 1         -0.0627 1        -1.45 </span></span>
+<span id="cb6-9"><a href="#cb6-9" tabindex="-1"></a><span class="co">#&gt; 2 1         -0.0627 2        -0.342</span></span>
+<span id="cb6-10"><a href="#cb6-10" tabindex="-1"></a><span class="co">#&gt; 3 2          1.30   3         1.17 </span></span>
+<span id="cb6-11"><a href="#cb6-11" tabindex="-1"></a><span class="co">#&gt; 4 2          1.30   4         1.94 </span></span>
+<span id="cb6-12"><a href="#cb6-12" tabindex="-1"></a><span class="co">#&gt; 5 3          2.29   5         2.00 </span></span>
+<span id="cb6-13"><a href="#cb6-13" tabindex="-1"></a><span class="co">#&gt; 6 3          2.29   6        -0.370</span></span></code></pre></div>
+<p><code>nest_level()</code> is available when you would rather say so
+explicitly, and it does the same thing:</p>
+<div class="sourceCode" id="cb7"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb7-1"><a href="#cb7-1" tabindex="-1"></a><span class="fu">fabricate</span>(</span>
+<span id="cb7-2"><a href="#cb7-2" tabindex="-1"></a>  <span class="at">villages =</span> <span class="fu">add_level</span>(<span class="at">N =</span> <span class="dv">3</span>, <span class="at">v_income =</span> <span class="fu">rnorm</span>(N)),</span>
+<span id="cb7-3"><a href="#cb7-3" tabindex="-1"></a>  <span class="at">citizens =</span> <span class="fu">nest_level</span>(<span class="at">N =</span> <span class="dv">2</span>, <span class="at">income =</span> v_income <span class="sc">+</span> <span class="fu">rnorm</span>(N))</span>
+<span id="cb7-4"><a href="#cb7-4" tabindex="-1"></a>)</span>
+<span id="cb7-5"><a href="#cb7-5" tabindex="-1"></a><span class="co">#&gt; # A tibble: 6 × 4</span></span>
+<span id="cb7-6"><a href="#cb7-6" tabindex="-1"></a><span class="co">#&gt;   villages v_income citizens income</span></span>
+<span id="cb7-7"><a href="#cb7-7" tabindex="-1"></a><span class="co">#&gt;   &lt;chr&gt;       &lt;dbl&gt; &lt;chr&gt;     &lt;dbl&gt;</span></span>
+<span id="cb7-8"><a href="#cb7-8" tabindex="-1"></a><span class="co">#&gt; 1 1          -2.44  1        -4.22 </span></span>
+<span id="cb7-9"><a href="#cb7-9" tabindex="-1"></a><span class="co">#&gt; 2 1          -2.44  2        -2.61 </span></span>
+<span id="cb7-10"><a href="#cb7-10" tabindex="-1"></a><span class="co">#&gt; 3 2           1.32  3         2.53 </span></span>
+<span id="cb7-11"><a href="#cb7-11" tabindex="-1"></a><span class="co">#&gt; 4 2           1.32  4         3.22 </span></span>
+<span id="cb7-12"><a href="#cb7-12" tabindex="-1"></a><span class="co">#&gt; 5 3          -0.307 5        -0.737</span></span>
+<span id="cb7-13"><a href="#cb7-13" tabindex="-1"></a><span class="co">#&gt; 6 3          -0.307 6        -0.564</span></span></code></pre></div>
+<p>One inherited detail is worth naming, because it looks like a
+contradiction until you see why it holds. The <code>N</code> argument of
+a nested level is the number of children per parent, but the
+<code>N</code> visible inside that level’s column expressions is the
+total number of rows the level creates. Nesting 2 citizens in each of 3
+villages makes <code>N</code> equal to 6 inside
+<code>income = v_income + rnorm(N)</code>:</p>
+<div class="sourceCode" id="cb8"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb8-1"><a href="#cb8-1" tabindex="-1"></a><span class="fu">fabricate</span>(</span>
+<span id="cb8-2"><a href="#cb8-2" tabindex="-1"></a>  <span class="at">villages =</span> <span class="fu">add_level</span>(<span class="at">N =</span> <span class="dv">3</span>),</span>
+<span id="cb8-3"><a href="#cb8-3" tabindex="-1"></a>  <span class="at">citizens =</span> <span class="fu">nest_level</span>(<span class="at">N =</span> <span class="dv">2</span>, <span class="at">rows_at_this_level =</span> N)</span>
+<span id="cb8-4"><a href="#cb8-4" tabindex="-1"></a>)</span>
+<span id="cb8-5"><a href="#cb8-5" tabindex="-1"></a><span class="co">#&gt; # A tibble: 6 × 3</span></span>
+<span id="cb8-6"><a href="#cb8-6" tabindex="-1"></a><span class="co">#&gt;   villages citizens rows_at_this_level</span></span>
+<span id="cb8-7"><a href="#cb8-7" tabindex="-1"></a><span class="co">#&gt;   &lt;chr&gt;    &lt;chr&gt;                 &lt;int&gt;</span></span>
+<span id="cb8-8"><a href="#cb8-8" tabindex="-1"></a><span class="co">#&gt; 1 1        1                         6</span></span>
+<span id="cb8-9"><a href="#cb8-9" tabindex="-1"></a><span class="co">#&gt; 2 1        2                         6</span></span>
+<span id="cb8-10"><a href="#cb8-10" tabindex="-1"></a><span class="co">#&gt; 3 2        3                         6</span></span>
+<span id="cb8-11"><a href="#cb8-11" tabindex="-1"></a><span class="co">#&gt; 4 2        4                         6</span></span>
+<span id="cb8-12"><a href="#cb8-12" tabindex="-1"></a><span class="co">#&gt; 5 3        5                         6</span></span>
+<span id="cb8-13"><a href="#cb8-13" tabindex="-1"></a><span class="co">#&gt; 6 3        6                         6</span></span></code></pre></div>
+<p>The total is the only thing <code>rnorm(N)</code> can usefully draw.
+Were <code>N</code> the per-parent count, the expression would return
+two values, the level would have to repeat them to fill six rows, and
+every village would receive the identical pair of residuals.
+fabricatrZero shipped that behavior until it was caught by a regression
+test, and a clustered design built on it had within-cluster noise
+correlated at 1.00 across clusters.</p>
+<p>A vector shorter than the level is still recycled, as in fabricatr,
+which is what lets <code>task = 1:3</code> number the tasks within every
+parent. Recycling is safe only because <code>N</code> is the total: an
+expression written against <code>N</code> already returns one value per
+row, so the short vectors that reach that point are the ones you wrote
+out deliberately. A length that does not divide the level evenly is an
+error.</p>
+<p>Variable numbers of children per parent, by passing a vector:</p>
+<div class="sourceCode" id="cb9"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb9-1"><a href="#cb9-1" tabindex="-1"></a><span class="fu">fabricate</span>(</span>
+<span id="cb9-2"><a href="#cb9-2" tabindex="-1"></a>  <span class="at">villages =</span> <span class="fu">add_level</span>(<span class="at">N =</span> <span class="dv">3</span>, <span class="at">v =</span> <span class="fu">rnorm</span>(N)),</span>
+<span id="cb9-3"><a href="#cb9-3" tabindex="-1"></a>  <span class="at">citizens =</span> <span class="fu">add_level</span>(<span class="at">N =</span> <span class="fu">c</span>(<span class="dv">1</span>, <span class="dv">2</span>, <span class="dv">3</span>), <span class="at">y =</span> v <span class="sc">+</span> <span class="fu">rnorm</span>(N))</span>
+<span id="cb9-4"><a href="#cb9-4" tabindex="-1"></a>)</span>
+<span id="cb9-5"><a href="#cb9-5" tabindex="-1"></a><span class="co">#&gt; # A tibble: 6 × 4</span></span>
+<span id="cb9-6"><a href="#cb9-6" tabindex="-1"></a><span class="co">#&gt;   villages      v citizens      y</span></span>
+<span id="cb9-7"><a href="#cb9-7" tabindex="-1"></a><span class="co">#&gt;   &lt;chr&gt;     &lt;dbl&gt; &lt;chr&gt;     &lt;dbl&gt;</span></span>
+<span id="cb9-8"><a href="#cb9-8" tabindex="-1"></a><span class="co">#&gt; 1 1        -1.76  1        -1.31 </span></span>
+<span id="cb9-9"><a href="#cb9-9" tabindex="-1"></a><span class="co">#&gt; 2 2         0.460 2         1.16 </span></span>
+<span id="cb9-10"><a href="#cb9-10" tabindex="-1"></a><span class="co">#&gt; 3 2         0.460 3         1.50 </span></span>
+<span id="cb9-11"><a href="#cb9-11" tabindex="-1"></a><span class="co">#&gt; 4 3        -0.640 4        -1.25 </span></span>
+<span id="cb9-12"><a href="#cb9-12" tabindex="-1"></a><span class="co">#&gt; 5 3        -0.640 5        -0.135</span></span>
+<span id="cb9-13"><a href="#cb9-13" tabindex="-1"></a><span class="co">#&gt; 6 3        -0.640 6        -2.36</span></span></code></pre></div>
+<p>Starting from data you already have:</p>
+<div class="sourceCode" id="cb10"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb10-1"><a href="#cb10-1" tabindex="-1"></a><span class="fu">fabricate</span>(<span class="at">data =</span> <span class="fu">data.frame</span>(<span class="at">x =</span> <span class="dv">1</span><span class="sc">:</span><span class="dv">5</span>), <span class="at">y =</span> x <span class="sc">^</span> <span class="dv">2</span>)</span>
+<span id="cb10-2"><a href="#cb10-2" tabindex="-1"></a><span class="co">#&gt; # A tibble: 5 × 2</span></span>
+<span id="cb10-3"><a href="#cb10-3" tabindex="-1"></a><span class="co">#&gt;       x     y</span></span>
+<span id="cb10-4"><a href="#cb10-4" tabindex="-1"></a><span class="co">#&gt;   &lt;int&gt; &lt;dbl&gt;</span></span>
+<span id="cb10-5"><a href="#cb10-5" tabindex="-1"></a><span class="co">#&gt; 1     1     1</span></span>
+<span id="cb10-6"><a href="#cb10-6" tabindex="-1"></a><span class="co">#&gt; 2     2     4</span></span>
+<span id="cb10-7"><a href="#cb10-7" tabindex="-1"></a><span class="co">#&gt; 3     3     9</span></span>
+<span id="cb10-8"><a href="#cb10-8" tabindex="-1"></a><span class="co">#&gt; 4     4    16</span></span>
+<span id="cb10-9"><a href="#cb10-9" tabindex="-1"></a><span class="co">#&gt; 5     5    25</span></span></code></pre></div>
+<p>The <code>draw_*</code> family, including the link-function
+interface:</p>
+<div class="sourceCode" id="cb11"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb11-1"><a href="#cb11-1" tabindex="-1"></a><span class="fu">fabricate</span>(</span>
+<span id="cb11-2"><a href="#cb11-2" tabindex="-1"></a>  <span class="at">N =</span> <span class="dv">5</span>,</span>
+<span id="cb11-3"><a href="#cb11-3" tabindex="-1"></a>  <span class="at">x =</span> <span class="fu">rnorm</span>(N),</span>
+<span id="cb11-4"><a href="#cb11-4" tabindex="-1"></a>  <span class="at">binary =</span> <span class="fu">draw_binary</span>(<span class="at">latent =</span> x, <span class="at">link =</span> <span class="st">&quot;logit&quot;</span>),</span>
+<span id="cb11-5"><a href="#cb11-5" tabindex="-1"></a>  <span class="at">counts =</span> <span class="fu">draw_count</span>(<span class="at">mean =</span> <span class="dv">3</span>, <span class="at">N =</span> N),</span>
+<span id="cb11-6"><a href="#cb11-6" tabindex="-1"></a>  <span class="at">likert =</span> <span class="fu">draw_likert</span>(x, <span class="at">min =</span> <span class="sc">-</span><span class="dv">3</span>, <span class="at">max =</span> <span class="dv">3</span>, <span class="at">bins =</span> <span class="dv">5</span>),</span>
+<span id="cb11-7"><a href="#cb11-7" tabindex="-1"></a>  <span class="at">cat    =</span> <span class="fu">draw_categorical</span>(<span class="at">prob =</span> <span class="fu">c</span>(<span class="fl">0.2</span>, <span class="fl">0.5</span>, <span class="fl">0.3</span>), <span class="at">N =</span> N)</span>
+<span id="cb11-8"><a href="#cb11-8" tabindex="-1"></a>)</span>
+<span id="cb11-9"><a href="#cb11-9" tabindex="-1"></a><span class="co">#&gt; # A tibble: 5 × 6</span></span>
+<span id="cb11-10"><a href="#cb11-10" tabindex="-1"></a><span class="co">#&gt;   ID          x binary counts likert   cat</span></span>
+<span id="cb11-11"><a href="#cb11-11" tabindex="-1"></a><span class="co">#&gt;   &lt;chr&gt;   &lt;dbl&gt;  &lt;int&gt;  &lt;int&gt;  &lt;int&gt; &lt;int&gt;</span></span>
+<span id="cb11-12"><a href="#cb11-12" tabindex="-1"></a><span class="co">#&gt; 1 1     -0.784       0      1      2     2</span></span>
+<span id="cb11-13"><a href="#cb11-13" tabindex="-1"></a><span class="co">#&gt; 2 2     -0.851       0      1      2     1</span></span>
+<span id="cb11-14"><a href="#cb11-14" tabindex="-1"></a><span class="co">#&gt; 3 3     -2.41        0      2      1     1</span></span>
+<span id="cb11-15"><a href="#cb11-15" tabindex="-1"></a><span class="co">#&gt; 4 4      0.0361      0      4      3     3</span></span>
+<span id="cb11-16"><a href="#cb11-16" tabindex="-1"></a><span class="co">#&gt; 5 5      0.206       1      0      3     2</span></span></code></pre></div>
+<p>Clustered draws with a target intra-cluster correlation:</p>
+<div class="sourceCode" id="cb12"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb12-1"><a href="#cb12-1" tabindex="-1"></a><span class="fu">fabricate</span>(</span>
+<span id="cb12-2"><a href="#cb12-2" tabindex="-1"></a>  <span class="at">clusters =</span> <span class="fu">add_level</span>(<span class="at">N =</span> <span class="dv">4</span>),</span>
+<span id="cb12-3"><a href="#cb12-3" tabindex="-1"></a>  <span class="at">units    =</span> <span class="fu">add_level</span>(<span class="at">N =</span> <span class="dv">3</span>, <span class="at">y =</span> <span class="fu">draw_normal_icc</span>(<span class="at">clusters =</span> clusters, <span class="at">ICC =</span> <span class="fl">0.4</span>))</span>
+<span id="cb12-4"><a href="#cb12-4" tabindex="-1"></a>)</span>
+<span id="cb12-5"><a href="#cb12-5" tabindex="-1"></a><span class="co">#&gt; # A tibble: 12 × 3</span></span>
+<span id="cb12-6"><a href="#cb12-6" tabindex="-1"></a><span class="co">#&gt;    clusters units        y</span></span>
+<span id="cb12-7"><a href="#cb12-7" tabindex="-1"></a><span class="co">#&gt;    &lt;chr&gt;    &lt;chr&gt;    &lt;dbl&gt;</span></span>
+<span id="cb12-8"><a href="#cb12-8" tabindex="-1"></a><span class="co">#&gt;  1 1        01     1.81   </span></span>
+<span id="cb12-9"><a href="#cb12-9" tabindex="-1"></a><span class="co">#&gt;  2 1        02     0.653  </span></span>
+<span id="cb12-10"><a href="#cb12-10" tabindex="-1"></a><span class="co">#&gt;  3 1        03    -2.81   </span></span>
+<span id="cb12-11"><a href="#cb12-11" tabindex="-1"></a><span class="co">#&gt;  4 2        04     1.23   </span></span>
+<span id="cb12-12"><a href="#cb12-12" tabindex="-1"></a><span class="co">#&gt;  5 2        05     0.129  </span></span>
+<span id="cb12-13"><a href="#cb12-13" tabindex="-1"></a><span class="co">#&gt;  6 2        06     0.341  </span></span>
+<span id="cb12-14"><a href="#cb12-14" tabindex="-1"></a><span class="co">#&gt;  7 3        07    -1.01   </span></span>
+<span id="cb12-15"><a href="#cb12-15" tabindex="-1"></a><span class="co">#&gt;  8 3        08     0.312  </span></span>
+<span id="cb12-16"><a href="#cb12-16" tabindex="-1"></a><span class="co">#&gt;  9 3        09    -0.864  </span></span>
+<span id="cb12-17"><a href="#cb12-17" tabindex="-1"></a><span class="co">#&gt; 10 4        10    -0.00359</span></span>
+<span id="cb12-18"><a href="#cb12-18" tabindex="-1"></a><span class="co">#&gt; 11 4        11    -0.497  </span></span>
+<span id="cb12-19"><a href="#cb12-19" tabindex="-1"></a><span class="co">#&gt; 12 4        12     1.55</span></span></code></pre></div>
+<p>Potential outcomes and the switching equation:</p>
+<div class="sourceCode" id="cb13"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb13-1"><a href="#cb13-1" tabindex="-1"></a>po <span class="ot">&lt;-</span> <span class="fu">fabricate</span>(<span class="at">N =</span> <span class="dv">6</span>, <span class="at">U =</span> <span class="fu">rnorm</span>(N), <span class="fu">potential_outcomes</span>(Y <span class="sc">~</span> <span class="fl">0.5</span> <span class="sc">*</span> Z <span class="sc">+</span> U))</span>
+<span id="cb13-2"><a href="#cb13-2" tabindex="-1"></a><span class="fu">fabricate</span>(<span class="at">data =</span> po, <span class="at">Z =</span> <span class="fu">rbinom</span>(N, <span class="dv">1</span>, <span class="fl">0.5</span>), <span class="at">Y =</span> <span class="fu">reveal_outcomes</span>(Y <span class="sc">~</span> Z))</span>
+<span id="cb13-3"><a href="#cb13-3" tabindex="-1"></a><span class="co">#&gt; # A tibble: 6 × 6</span></span>
+<span id="cb13-4"><a href="#cb13-4" tabindex="-1"></a><span class="co">#&gt;   ID         U  Y_Z_0  Y_Z_1     Z      Y</span></span>
+<span id="cb13-5"><a href="#cb13-5" tabindex="-1"></a><span class="co">#&gt;   &lt;chr&gt;  &lt;dbl&gt;  &lt;dbl&gt;  &lt;dbl&gt; &lt;int&gt;  &lt;dbl&gt;</span></span>
+<span id="cb13-6"><a href="#cb13-6" tabindex="-1"></a><span class="co">#&gt; 1 1      0.596  0.596  1.10      0  0.596</span></span>
+<span id="cb13-7"><a href="#cb13-7" tabindex="-1"></a><span class="co">#&gt; 2 2      0.262  0.262  0.762     0  0.262</span></span>
+<span id="cb13-8"><a href="#cb13-8" tabindex="-1"></a><span class="co">#&gt; 3 3      1.53   1.53   2.03      1  2.03 </span></span>
+<span id="cb13-9"><a href="#cb13-9" tabindex="-1"></a><span class="co">#&gt; 4 4      0.201  0.201  0.701     1  0.701</span></span>
+<span id="cb13-10"><a href="#cb13-10" tabindex="-1"></a><span class="co">#&gt; 5 5     -1.21  -1.21  -0.707     1 -0.707</span></span>
+<span id="cb13-11"><a href="#cb13-11" tabindex="-1"></a><span class="co">#&gt; 6 6      0.315  0.315  0.815     0  0.315</span></span></code></pre></div>
+<p>Multi-arm and factorial conditions:</p>
+<div class="sourceCode" id="cb14"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb14-1"><a href="#cb14-1" tabindex="-1"></a><span class="fu">fabricate</span>(</span>
+<span id="cb14-2"><a href="#cb14-2" tabindex="-1"></a>  <span class="at">N =</span> <span class="dv">4</span>, <span class="at">U =</span> <span class="fu">rnorm</span>(N),</span>
+<span id="cb14-3"><a href="#cb14-3" tabindex="-1"></a>  <span class="fu">potential_outcomes</span>(Y <span class="sc">~</span> <span class="fl">0.3</span> <span class="sc">*</span> Z1 <span class="sc">+</span> <span class="fl">0.5</span> <span class="sc">*</span> Z2 <span class="sc">+</span> U,</span>
+<span id="cb14-4"><a href="#cb14-4" tabindex="-1"></a>                     <span class="at">conditions =</span> <span class="fu">list</span>(<span class="at">Z1 =</span> <span class="dv">0</span><span class="sc">:</span><span class="dv">1</span>, <span class="at">Z2 =</span> <span class="dv">0</span><span class="sc">:</span><span class="dv">1</span>))</span>
+<span id="cb14-5"><a href="#cb14-5" tabindex="-1"></a>)</span>
+<span id="cb14-6"><a href="#cb14-6" tabindex="-1"></a><span class="co">#&gt; # A tibble: 4 × 6</span></span>
+<span id="cb14-7"><a href="#cb14-7" tabindex="-1"></a><span class="co">#&gt;   ID         U Y_Z1_0_Z2_0 Y_Z1_1_Z2_0 Y_Z1_0_Z2_1 Y_Z1_1_Z2_1</span></span>
+<span id="cb14-8"><a href="#cb14-8" tabindex="-1"></a><span class="co">#&gt;   &lt;chr&gt;  &lt;dbl&gt;       &lt;dbl&gt;       &lt;dbl&gt;       &lt;dbl&gt;       &lt;dbl&gt;</span></span>
+<span id="cb14-9"><a href="#cb14-9" tabindex="-1"></a><span class="co">#&gt; 1 1      1.60        1.60       1.90        2.10         2.40 </span></span>
+<span id="cb14-10"><a href="#cb14-10" tabindex="-1"></a><span class="co">#&gt; 2 2     -1.04       -1.04      -0.740      -0.540       -0.240</span></span>
+<span id="cb14-11"><a href="#cb14-11" tabindex="-1"></a><span class="co">#&gt; 3 3     -0.456      -0.456     -0.156       0.0437       0.344</span></span>
+<span id="cb14-12"><a href="#cb14-12" tabindex="-1"></a><span class="co">#&gt; 4 4     -0.268      -0.268      0.0322      0.232        0.532</span></span></code></pre></div>
+<p>Cluster resampling, including the <code>ALL</code> constant:</p>
+<div class="sourceCode" id="cb15"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb15-1"><a href="#cb15-1" tabindex="-1"></a>dat <span class="ot">&lt;-</span> <span class="fu">fabricate</span>(</span>
+<span id="cb15-2"><a href="#cb15-2" tabindex="-1"></a>  <span class="at">clusters =</span> <span class="fu">add_level</span>(<span class="at">N =</span> <span class="dv">4</span>, <span class="at">g =</span> <span class="fu">rnorm</span>(N)),</span>
+<span id="cb15-3"><a href="#cb15-3" tabindex="-1"></a>  <span class="at">units    =</span> <span class="fu">add_level</span>(<span class="at">N =</span> <span class="dv">3</span>, <span class="at">y =</span> <span class="fu">rnorm</span>(N))</span>
+<span id="cb15-4"><a href="#cb15-4" tabindex="-1"></a>)</span>
+<span id="cb15-5"><a href="#cb15-5" tabindex="-1"></a><span class="fu">resample_data</span>(dat, <span class="at">N =</span> <span class="fu">c</span>(<span class="at">clusters =</span> <span class="dv">2</span>, <span class="at">units =</span> <span class="dv">2</span>))</span>
+<span id="cb15-6"><a href="#cb15-6" tabindex="-1"></a><span class="co">#&gt; # A tibble: 4 × 4</span></span>
+<span id="cb15-7"><a href="#cb15-7" tabindex="-1"></a><span class="co">#&gt;   clusters      g units      y</span></span>
+<span id="cb15-8"><a href="#cb15-8" tabindex="-1"></a><span class="co">#&gt;   &lt;chr&gt;     &lt;dbl&gt; &lt;chr&gt;  &lt;dbl&gt;</span></span>
+<span id="cb15-9"><a href="#cb15-9" tabindex="-1"></a><span class="co">#&gt; 1 3         0.468 08     0.233</span></span>
+<span id="cb15-10"><a href="#cb15-10" tabindex="-1"></a><span class="co">#&gt; 2 3         0.468 09     0.736</span></span>
+<span id="cb15-11"><a href="#cb15-11" tabindex="-1"></a><span class="co">#&gt; 3 2        -1.89  05    -0.223</span></span>
+<span id="cb15-12"><a href="#cb15-12" tabindex="-1"></a><span class="co">#&gt; 4 2        -1.89  05    -0.223</span></span></code></pre></div>
+<p>Correlated draws through the Gaussian copula:</p>
+<div class="sourceCode" id="cb16"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb16-1"><a href="#cb16-1" tabindex="-1"></a>score  <span class="ot">&lt;-</span> <span class="fu">rnorm</span>(<span class="dv">200</span>, <span class="at">mean =</span> <span class="dv">75</span>, <span class="at">sd =</span> <span class="dv">10</span>)</span>
+<span id="cb16-2"><a href="#cb16-2" tabindex="-1"></a>offers <span class="ot">&lt;-</span> <span class="fu">correlate</span>(draw_count, <span class="at">mean =</span> <span class="dv">3</span>, <span class="at">given =</span> score, <span class="at">rho =</span> <span class="fl">0.6</span>)</span>
+<span id="cb16-3"><a href="#cb16-3" tabindex="-1"></a><span class="fu">cor</span>(score, offers, <span class="at">method =</span> <span class="st">&quot;spearman&quot;</span>)</span>
+<span id="cb16-4"><a href="#cb16-4" tabindex="-1"></a><span class="co">#&gt; [1] 0.5665858</span></span></code></pre></div>
+</div>
+<div id="what-changes-and-why" class="section level2">
+<h2>What changes, and why</h2>
+<p>There are six. Five are syntax, and every one of those raises an
+error that names its replacement, so a script that needs updating tells
+you rather than quietly producing something else. The sixth changes
+results, and it is the only place in the package where the same call
+gives you different numbers than fabricatr. It has its own section
+below.</p>
+<table>
+<colgroup>
+<col width="33%" />
+<col width="33%" />
+<col width="33%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>fabricatr</th>
+<th>fabricatrZero</th>
+<th>Why</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>add_level(N, ..., nest = FALSE)</code></td>
+<td><code>declare_level(N, ...)</code></td>
+<td>Names the intent instead of negating a flag</td>
+</tr>
+<tr class="even">
+<td><code>cross_levels(by = join_using(A, B))</code></td>
+<td><code>cross_levels(.by = c(&quot;A&quot;, &quot;B&quot;))</code></td>
+<td>Uses real <code>dplyr::cross_join()</code> semantics</td>
+</tr>
+<tr class="odd">
+<td><code>link_levels(N, by = join_using(A, B))</code></td>
+<td><code>link_levels(N, .by = c(&quot;A&quot;, &quot;B&quot;))</code></td>
+<td>Same, and <code>rho</code> becomes a plain argument</td>
+</tr>
+<tr class="even">
+<td><code>modify_level(..., by = &quot;g&quot;)</code></td>
+<td><code>modify_level(..., .by = &quot;g&quot;)</code></td>
+<td>Leading dot marks a control argument, not a column</td>
+</tr>
+<tr class="odd">
+<td><code>fabricate(N, ...)</code> positionally</td>
+<td><code>fabricate(N = ..., ...)</code></td>
+<td><code>N</code> must be named, as in fabricatr</td>
+</tr>
+<tr class="even">
+<td><code>total_sd</code> rescales the finished draw</td>
+<td><code>total_sd</code> is a parameter of the draw</td>
+<td><strong>Different numbers.</strong> See below</td>
+</tr>
+</tbody>
+</table>
+<div id="nest-false-becomes-declare_level" class="section level3">
+<h3><code>nest = FALSE</code> becomes <code>declare_level()</code></h3>
+<p>In fabricatr, an independent level that will later be crossed or
+linked is written as <code>add_level(..., nest = FALSE)</code>. The flag
+is doing real semantic work, and the name of the function actively
+fights it: you are not adding a level to the hierarchy, you are
+declaring a separate population.</p>
+<div class="sourceCode" id="cb17"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb17-1"><a href="#cb17-1" tabindex="-1"></a><span class="fu">fabricate</span>(</span>
+<span id="cb17-2"><a href="#cb17-2" tabindex="-1"></a>  <span class="at">countries =</span> <span class="fu">add_level</span>(<span class="at">N =</span> <span class="dv">3</span>, <span class="at">gdp =</span> <span class="fu">runif</span>(N), <span class="at">nest =</span> <span class="cn">FALSE</span>)</span>
+<span id="cb17-3"><a href="#cb17-3" tabindex="-1"></a>)</span>
+<span id="cb17-4"><a href="#cb17-4" tabindex="-1"></a><span class="co">#&gt; Error:</span></span>
+<span id="cb17-5"><a href="#cb17-5" tabindex="-1"></a><span class="co">#&gt; ! fabricatrZero has no `nest` argument. Nesting is automatic: a second add_level() nests inside the first. For an independent level to cross or link, use declare_level().</span></span></code></pre></div>
+<p>Write it as <code>declare_level()</code> instead. Nesting is never a
+flag in fabricatrZero: a second <code>add_level()</code> nests,
+<code>nest_level()</code> nests, and <code>declare_level()</code> stands
+alone.</p>
+</div>
+<div id="join_using-becomes-.by" class="section level3">
+<h3><code>join_using()</code> becomes <code>.by</code></h3>
+<p>fabricatr’s <code>join_using()</code> is a quoting helper that exists
+to pass level names into <code>cross_levels()</code> and
+<code>link_levels()</code>. fabricatrZero takes a character vector
+instead, and performs the crossing with the same semantics as
+<code>dplyr::cross_join()</code>.</p>
+<div class="sourceCode" id="cb18"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb18-1"><a href="#cb18-1" tabindex="-1"></a><span class="fu">fabricate</span>(</span>
+<span id="cb18-2"><a href="#cb18-2" tabindex="-1"></a>  <span class="at">countries =</span> <span class="fu">declare_level</span>(<span class="at">N =</span> <span class="dv">3</span>, <span class="at">gdp =</span> <span class="fu">runif</span>(N, <span class="dv">1</span>, <span class="dv">10</span>)),</span>
+<span id="cb18-3"><a href="#cb18-3" tabindex="-1"></a>  <span class="at">years     =</span> <span class="fu">declare_level</span>(<span class="at">N =</span> <span class="dv">2</span>, <span class="at">shock =</span> <span class="fu">runif</span>(N, <span class="dv">0</span>, <span class="dv">1</span>)),</span>
+<span id="cb18-4"><a href="#cb18-4" tabindex="-1"></a>  <span class="at">obs       =</span> <span class="fu">cross_levels</span>(<span class="at">.by =</span> <span class="fu">c</span>(<span class="st">&quot;countries&quot;</span>, <span class="st">&quot;years&quot;</span>), <span class="at">Y =</span> gdp <span class="sc">+</span> shock)</span>
+<span id="cb18-5"><a href="#cb18-5" tabindex="-1"></a>)</span>
+<span id="cb18-6"><a href="#cb18-6" tabindex="-1"></a><span class="co">#&gt; # A tibble: 6 × 6</span></span>
+<span id="cb18-7"><a href="#cb18-7" tabindex="-1"></a><span class="co">#&gt;   countries   gdp years   shock obs       Y</span></span>
+<span id="cb18-8"><a href="#cb18-8" tabindex="-1"></a><span class="co">#&gt;   &lt;chr&gt;     &lt;dbl&gt; &lt;chr&gt;   &lt;dbl&gt; &lt;chr&gt; &lt;dbl&gt;</span></span>
+<span id="cb18-9"><a href="#cb18-9" tabindex="-1"></a><span class="co">#&gt; 1 1          5.93 1     0.00742 1      5.94</span></span>
+<span id="cb18-10"><a href="#cb18-10" tabindex="-1"></a><span class="co">#&gt; 2 2          1.53 1     0.00742 2      1.54</span></span>
+<span id="cb18-11"><a href="#cb18-11" tabindex="-1"></a><span class="co">#&gt; 3 3          5.46 1     0.00742 3      5.47</span></span>
+<span id="cb18-12"><a href="#cb18-12" tabindex="-1"></a><span class="co">#&gt; 4 1          5.93 2     0.848   4      6.78</span></span>
+<span id="cb18-13"><a href="#cb18-13" tabindex="-1"></a><span class="co">#&gt; 5 2          1.53 2     0.848   5      2.38</span></span>
+<span id="cb18-14"><a href="#cb18-14" tabindex="-1"></a><span class="co">#&gt; 6 3          5.46 2     0.848   6      6.31</span></span></code></pre></div>
+<p><code>link_levels()</code> samples <code>N</code> rows from that
+product rather than taking all of it, and <code>rho</code> is now an
+ordinary argument rather than something smuggled inside
+<code>join_using()</code>:</p>
+<div class="sourceCode" id="cb19"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb19-1"><a href="#cb19-1" tabindex="-1"></a>students <span class="ot">&lt;-</span> <span class="fu">fabricate</span>(</span>
+<span id="cb19-2"><a href="#cb19-2" tabindex="-1"></a>  <span class="at">primary   =</span> <span class="fu">declare_level</span>(<span class="at">N =</span> <span class="dv">20</span>, <span class="at">p_quality =</span> <span class="fu">runif</span>(N, <span class="dv">1</span>, <span class="dv">10</span>)),</span>
+<span id="cb19-3"><a href="#cb19-3" tabindex="-1"></a>  <span class="at">secondary =</span> <span class="fu">declare_level</span>(<span class="at">N =</span> <span class="dv">15</span>, <span class="at">s_quality =</span> <span class="fu">runif</span>(N, <span class="dv">1</span>, <span class="dv">10</span>)),</span>
+<span id="cb19-4"><a href="#cb19-4" tabindex="-1"></a>  <span class="at">students  =</span> <span class="fu">link_levels</span>(<span class="at">N =</span> <span class="dv">2000</span>, <span class="at">.by =</span> <span class="fu">c</span>(<span class="st">&quot;primary&quot;</span>, <span class="st">&quot;secondary&quot;</span>), <span class="at">rho =</span> <span class="fl">0.8</span>,</span>
+<span id="cb19-5"><a href="#cb19-5" tabindex="-1"></a>                          <span class="at">score =</span> p_quality <span class="sc">+</span> s_quality <span class="sc">+</span> <span class="fu">rnorm</span>(N))</span>
+<span id="cb19-6"><a href="#cb19-6" tabindex="-1"></a>)</span>
+<span id="cb19-7"><a href="#cb19-7" tabindex="-1"></a><span class="fu">cor</span>(<span class="fu">as.numeric</span>(students<span class="sc">$</span>primary), <span class="fu">as.numeric</span>(students<span class="sc">$</span>secondary),</span>
+<span id="cb19-8"><a href="#cb19-8" tabindex="-1"></a>    <span class="at">method =</span> <span class="st">&quot;spearman&quot;</span>)</span>
+<span id="cb19-9"><a href="#cb19-9" tabindex="-1"></a><span class="co">#&gt; [1] 0.7776698</span></span></code></pre></div>
+<p>One inherited quirk is worth stating plainly, because it surprises
+people. <code>rho</code> is the rank correlation between the two levels’
+<strong>ID assignments</strong>, not between the variables defined on
+those levels. Students at high-numbered primary schools are matched to
+high-numbered secondary schools; whether that also correlates
+<code>p_quality</code> with <code>s_quality</code> depends entirely on
+whether quality happens to rise with ID, and for a <code>runif()</code>
+draw it does not. fabricatrZero reproduces fabricatr’s behavior here
+exactly, down to the same draws from the same seed. If you want
+quality-to-quality sorting, define the level variables as monotone in
+the level ID.</p>
+<p>For more than two levels, pass a full correlation matrix as
+<code>sigma</code> instead of the scalar <code>rho</code>.</p>
+</div>
+<div id="by-becomes-.by-in-modify_level" class="section level3">
+<h3><code>by</code> becomes <code>.by</code> in
+<code>modify_level()</code></h3>
+<p>The leading dot is the tidyverse convention for an argument that
+controls the verb rather than naming a column, and it removes the
+ambiguity that arises when a dataset happens to contain a column called
+<code>by</code>. <code>modify_level()</code> is otherwise
+<code>dplyr::mutate()</code>, with <code>.by</code> giving
+split-apply-combine over a grouping column:</p>
+<div class="sourceCode" id="cb20"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb20-1"><a href="#cb20-1" tabindex="-1"></a><span class="fu">fabricate</span>(</span>
+<span id="cb20-2"><a href="#cb20-2" tabindex="-1"></a>  <span class="at">N =</span> <span class="dv">12</span>,</span>
+<span id="cb20-3"><a href="#cb20-3" tabindex="-1"></a>  <span class="at">cluster =</span> <span class="fu">rep</span>(<span class="dv">1</span><span class="sc">:</span><span class="dv">3</span>, <span class="at">each =</span> <span class="dv">4</span>),</span>
+<span id="cb20-4"><a href="#cb20-4" tabindex="-1"></a>  <span class="at">Y =</span> <span class="fu">rnorm</span>(N),</span>
+<span id="cb20-5"><a href="#cb20-5" tabindex="-1"></a>  <span class="fu">modify_level</span>(<span class="at">cluster_mean =</span> <span class="fu">mean</span>(Y), <span class="at">.by =</span> <span class="st">&quot;cluster&quot;</span>)</span>
+<span id="cb20-6"><a href="#cb20-6" tabindex="-1"></a>)</span>
+<span id="cb20-7"><a href="#cb20-7" tabindex="-1"></a><span class="co">#&gt; # A tibble: 12 × 3</span></span>
+<span id="cb20-8"><a href="#cb20-8" tabindex="-1"></a><span class="co">#&gt;    cluster      Y cluster_mean</span></span>
+<span id="cb20-9"><a href="#cb20-9" tabindex="-1"></a><span class="co">#&gt;      &lt;int&gt;  &lt;dbl&gt;        &lt;dbl&gt;</span></span>
+<span id="cb20-10"><a href="#cb20-10" tabindex="-1"></a><span class="co">#&gt;  1       1  0.597        0.309</span></span>
+<span id="cb20-11"><a href="#cb20-11" tabindex="-1"></a><span class="co">#&gt;  2       1  0.406        0.309</span></span>
+<span id="cb20-12"><a href="#cb20-12" tabindex="-1"></a><span class="co">#&gt;  3       1 -0.730        0.309</span></span>
+<span id="cb20-13"><a href="#cb20-13" tabindex="-1"></a><span class="co">#&gt;  4       1  0.962        0.309</span></span>
+<span id="cb20-14"><a href="#cb20-14" tabindex="-1"></a><span class="co">#&gt;  5       2 -0.629        0.370</span></span>
+<span id="cb20-15"><a href="#cb20-15" tabindex="-1"></a><span class="co">#&gt;  6       2 -0.147        0.370</span></span>
+<span id="cb20-16"><a href="#cb20-16" tabindex="-1"></a><span class="co">#&gt;  7       2  0.318        0.370</span></span>
+<span id="cb20-17"><a href="#cb20-17" tabindex="-1"></a><span class="co">#&gt;  8       2  1.94         0.370</span></span>
+<span id="cb20-18"><a href="#cb20-18" tabindex="-1"></a><span class="co">#&gt;  9       3 -1.42        -1.27 </span></span>
+<span id="cb20-19"><a href="#cb20-19" tabindex="-1"></a><span class="co">#&gt; 10       3 -1.14        -1.27 </span></span>
+<span id="cb20-20"><a href="#cb20-20" tabindex="-1"></a><span class="co">#&gt; 11       3 -1.56        -1.27 </span></span>
+<span id="cb20-21"><a href="#cb20-21" tabindex="-1"></a><span class="co">#&gt; 12       3 -0.980       -1.27</span></span></code></pre></div>
+<p>The old spelling errors rather than computing an ungrouped
+answer:</p>
+<div class="sourceCode" id="cb21"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb21-1"><a href="#cb21-1" tabindex="-1"></a><span class="fu">fabricate</span>(</span>
+<span id="cb21-2"><a href="#cb21-2" tabindex="-1"></a>  <span class="at">N =</span> <span class="dv">12</span>, <span class="at">cluster =</span> <span class="fu">rep</span>(<span class="dv">1</span><span class="sc">:</span><span class="dv">3</span>, <span class="at">each =</span> <span class="dv">4</span>), <span class="at">Y =</span> <span class="fu">rnorm</span>(N),</span>
+<span id="cb21-3"><a href="#cb21-3" tabindex="-1"></a>  <span class="fu">modify_level</span>(<span class="at">cluster_mean =</span> <span class="fu">mean</span>(Y), <span class="at">by =</span> <span class="st">&quot;cluster&quot;</span>)</span>
+<span id="cb21-4"><a href="#cb21-4" tabindex="-1"></a>)</span>
+<span id="cb21-5"><a href="#cb21-5" tabindex="-1"></a><span class="co">#&gt; Error:</span></span>
+<span id="cb21-6"><a href="#cb21-6" tabindex="-1"></a><span class="co">#&gt; ! fabricatrZero uses `.by` instead of `by`, and takes a character vector of level names: .by = &quot;clusters&quot; in modify_level(), .by = c(&quot;countries&quot;, &quot;years&quot;) in cross_levels() and link_levels().</span></span></code></pre></div>
+</div>
+<div id="n-must-be-named" class="section level3">
+<h3><code>N</code> must be named</h3>
+<p>fabricatr’s signature is
+<code>fabricate(..., data, N, ID_label)</code>, so <code>N</code> was
+always a named argument there too. fabricatrZero matches it, which means
+an unnamed call like <code>fabricate(100, Y = rnorm(N))</code> is an
+error rather than being silently read as <code>N = 100</code>. Write
+<code>fabricate(N = 100, Y = rnorm(N))</code>.</p>
+</div>
+<div id="id-columns-are-zero-padded-character-as-in-fabricatr" class="section level3">
+<h3>ID columns are zero-padded character, as in fabricatr</h3>
+<p>IDs are zero-padded character strings, so a design with twelve
+clusters gets <code>&quot;01&quot;</code> through <code>&quot;12&quot;</code> and the
+padding keeps character sort order matching numeric order:</p>
+<div class="sourceCode" id="cb22"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb22-1"><a href="#cb22-1" tabindex="-1"></a><span class="fu">fabricate</span>(</span>
+<span id="cb22-2"><a href="#cb22-2" tabindex="-1"></a>  <span class="at">clusters =</span> <span class="fu">add_level</span>(<span class="at">N =</span> <span class="dv">12</span>),</span>
+<span id="cb22-3"><a href="#cb22-3" tabindex="-1"></a>  <span class="at">units    =</span> <span class="fu">add_level</span>(<span class="at">N =</span> <span class="dv">2</span>)</span>
+<span id="cb22-4"><a href="#cb22-4" tabindex="-1"></a>)</span>
+<span id="cb22-5"><a href="#cb22-5" tabindex="-1"></a><span class="co">#&gt; # A tibble: 24 × 2</span></span>
+<span id="cb22-6"><a href="#cb22-6" tabindex="-1"></a><span class="co">#&gt;    clusters units</span></span>
+<span id="cb22-7"><a href="#cb22-7" tabindex="-1"></a><span class="co">#&gt;    &lt;chr&gt;    &lt;chr&gt;</span></span>
+<span id="cb22-8"><a href="#cb22-8" tabindex="-1"></a><span class="co">#&gt;  1 01       01   </span></span>
+<span id="cb22-9"><a href="#cb22-9" tabindex="-1"></a><span class="co">#&gt;  2 01       02   </span></span>
+<span id="cb22-10"><a href="#cb22-10" tabindex="-1"></a><span class="co">#&gt;  3 02       03   </span></span>
+<span id="cb22-11"><a href="#cb22-11" tabindex="-1"></a><span class="co">#&gt;  4 02       04   </span></span>
+<span id="cb22-12"><a href="#cb22-12" tabindex="-1"></a><span class="co">#&gt;  5 03       05   </span></span>
+<span id="cb22-13"><a href="#cb22-13" tabindex="-1"></a><span class="co">#&gt;  6 03       06   </span></span>
+<span id="cb22-14"><a href="#cb22-14" tabindex="-1"></a><span class="co">#&gt;  7 04       07   </span></span>
+<span id="cb22-15"><a href="#cb22-15" tabindex="-1"></a><span class="co">#&gt;  8 04       08   </span></span>
+<span id="cb22-16"><a href="#cb22-16" tabindex="-1"></a><span class="co">#&gt;  9 05       09   </span></span>
+<span id="cb22-17"><a href="#cb22-17" tabindex="-1"></a><span class="co">#&gt; 10 05       10   </span></span>
+<span id="cb22-18"><a href="#cb22-18" tabindex="-1"></a><span class="co">#&gt; # ℹ 14 more rows</span></span></code></pre></div>
+<p>The type is the point. An ID is a label, not a quantity, and an
+integer ID is a number that R will happily use as one.
+<code>lm(Y ~ clusters)</code> on integer cluster IDs silently fits a
+linear trend in cluster number where you meant fixed effects, and
+<code>mean(clusters)</code> returns a value rather than an error.
+Character IDs make both mistakes impossible.</p>
+<p>Note that the padding width is set per level, by the number of units
+at that level rather than by anything global. A frame of 4 clusters
+holding 3 units each carries <code>clusters</code> running
+<code>&quot;1&quot;</code> to <code>&quot;4&quot;</code> alongside <code>units</code>
+running <code>&quot;01&quot;</code> to <code>&quot;12&quot;</code>, as in the ICC example
+above. fabricatr does the same.</p>
+<p>Levels name their own ID columns after the level, exactly as in
+fabricatr. Flat fabrication gets a column called <code>ID</code>, which
+<code>ID_label</code> renames and <code>ID_label = NA</code>
+suppresses:</p>
+<div class="sourceCode" id="cb23"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb23-1"><a href="#cb23-1" tabindex="-1"></a><span class="fu">fabricate</span>(<span class="at">N =</span> <span class="dv">3</span>, <span class="at">Y =</span> <span class="fu">rnorm</span>(N), <span class="at">ID_label =</span> <span class="st">&quot;respondent&quot;</span>)</span>
+<span id="cb23-2"><a href="#cb23-2" tabindex="-1"></a><span class="co">#&gt; # A tibble: 3 × 2</span></span>
+<span id="cb23-3"><a href="#cb23-3" tabindex="-1"></a><span class="co">#&gt;   respondent       Y</span></span>
+<span id="cb23-4"><a href="#cb23-4" tabindex="-1"></a><span class="co">#&gt;   &lt;chr&gt;        &lt;dbl&gt;</span></span>
+<span id="cb23-5"><a href="#cb23-5" tabindex="-1"></a><span class="co">#&gt; 1 1           0.220 </span></span>
+<span id="cb23-6"><a href="#cb23-6" tabindex="-1"></a><span class="co">#&gt; 2 2           0.0581</span></span>
+<span id="cb23-7"><a href="#cb23-7" tabindex="-1"></a><span class="co">#&gt; 3 3          -0.137</span></span>
+<span id="cb23-8"><a href="#cb23-8" tabindex="-1"></a><span class="fu">fabricate</span>(<span class="at">N =</span> <span class="dv">3</span>, <span class="at">Y =</span> <span class="fu">rnorm</span>(N), <span class="at">ID_label =</span> <span class="cn">NA</span>)</span>
+<span id="cb23-9"><a href="#cb23-9" tabindex="-1"></a><span class="co">#&gt; # A tibble: 3 × 1</span></span>
+<span id="cb23-10"><a href="#cb23-10" tabindex="-1"></a><span class="co">#&gt;        Y</span></span>
+<span id="cb23-11"><a href="#cb23-11" tabindex="-1"></a><span class="co">#&gt;    &lt;dbl&gt;</span></span>
+<span id="cb23-12"><a href="#cb23-12" tabindex="-1"></a><span class="co">#&gt; 1  1.39 </span></span>
+<span id="cb23-13"><a href="#cb23-13" tabindex="-1"></a><span class="co">#&gt; 2 -0.270</span></span>
+<span id="cb23-14"><a href="#cb23-14" tabindex="-1"></a><span class="co">#&gt; 3  0.414</span></span></code></pre></div>
+</div>
+<div id="total_sd-is-a-parameter-not-a-rescaling" class="section level3">
+<h3><code>total_sd</code> is a parameter, not a rescaling</h3>
+<p>This is the one change that gives different numbers from the same
+call, so it gets the argument on both sides rather than an
+assertion.</p>
+<p><code>draw_normal_icc()</code> builds each value from a cluster-level
+draw and an individual-level draw, so there are four ways to describe
+the same pair of variances: the ICC, the within-cluster standard
+deviation, the between-cluster standard deviation, and the total. They
+are related by <span class="math inline">\(\sigma_{total}^2 = \sigma_b^2
++ \sigma_w^2\)</span> and <span class="math inline">\(ICC = \sigma_b^2 /
+\sigma_{total}^2\)</span>, so any two of them pin the other two.</p>
+<p>fabricatr treats <code>total_sd</code> differently from the other
+three. It draws using the ICC, then rescales the finished vector so its
+sample standard deviation equals <code>total_sd</code>. fabricatrZero
+solves for the two standard deviations instead and draws once: <span class="math inline">\(\sigma_{between} = s\sqrt{ICC}\)</span> and <span class="math inline">\(\sigma_{within} = s\sqrt{1 - ICC}\)</span>.</p>
+<p>The consequence, over 200 draws of 100 observations with
+<code>ICC = 0.4</code> and <code>total_sd = 2</code>:</p>
+<table>
+<thead>
+<tr class="header">
+<th></th>
+<th align="right">mean realised <code>sd()</code></th>
+<th align="right">standard deviation of the realised
+<code>sd()</code></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>fabricatr</td>
+<td align="right">2.0000</td>
+<td align="right">0.0000</td>
+</tr>
+<tr class="even">
+<td>fabricatrZero</td>
+<td align="right">1.9648</td>
+<td align="right">0.2225</td>
+</tr>
+</tbody>
+</table>
+<p><strong>The case for changing it.</strong> Rescaling makes the
+realised standard deviation exactly <code>total_sd</code> in every draw.
+A simulation that fabricates 10,000 datasets gets 10,000 datasets whose
+outcome variance is identical to the fourth decimal place, which no real
+sampling process would produce. Any diagnosand that depends on the
+spread of the outcome, and any standard error with an estimated variance
+in it, is then computed against a DGP with one of its sources of
+variation switched off. For a package whose entire purpose is repeated
+sampling, that is the wrong default. The fix also costs nothing in
+expressiveness, since the closed form is exact and defined at every ICC
+including 0 and 1.</p>
+<p><strong>The case against.</strong> It is a divergence, and this
+vignette otherwise promises that identical code gives identical results.
+Anyone who has calibrated a design against fabricatr’s
+<code>total_sd</code> will see their numbers move. There is also a
+legitimate reading of <code>total_sd</code> under which the old behavior
+is correct rather than buggy: if you want a dataset whose outcome has
+exactly the standard deviation you named, perhaps because you are
+matching a published descriptive statistic, rescaling gives you that and
+parameterising does not. Under that reading fabricatrZero has taken away
+a feature.</p>
+<p><strong>Why the change anyway.</strong> The two readings are not
+equally served by the two implementations. If you want the parameter,
+you cannot recover it from the rescaled version. If you want the exact
+sample standard deviation, you can still have it in one line:</p>
+<div class="sourceCode" id="cb24"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb24-1"><a href="#cb24-1" tabindex="-1"></a>y <span class="ot">&lt;-</span> <span class="fu">draw_normal_icc</span>(<span class="at">clusters =</span> <span class="fu">rep</span>(<span class="dv">1</span><span class="sc">:</span><span class="dv">10</span>, <span class="at">each =</span> <span class="dv">10</span>), <span class="at">ICC =</span> <span class="fl">0.4</span>)</span>
+<span id="cb24-2"><a href="#cb24-2" tabindex="-1"></a>y <span class="ot">&lt;-</span> (y <span class="sc">-</span> <span class="fu">mean</span>(y)) <span class="sc">*</span> <span class="dv">2</span> <span class="sc">/</span> <span class="fu">sd</span>(y) <span class="sc">+</span> <span class="fu">mean</span>(y)</span>
+<span id="cb24-3"><a href="#cb24-3" tabindex="-1"></a><span class="fu">sd</span>(y)</span>
+<span id="cb24-4"><a href="#cb24-4" tabindex="-1"></a><span class="co">#&gt; [1] 2</span></span></code></pre></div>
+<p>One correction to the <a href="https://github.com/DeclareDesign/fabricatr/issues/133">upstream
+discussion</a>, which is worth stating because it changes what is
+actually at stake. The thread worries that rescaling “will possibly
+distort the between group differences.” It does not. Rescaling is an
+affine transformation and the ICC is scale-invariant, so the realised
+ICC is untouched; the mean R² is the same either way. The only thing
+rescaling changes is the sampling variability of the variance. That is a
+narrower objection than the thread supposes, and still a sufficient
+one.</p>
+<p>A side benefit of solving rather than rescaling is that combinations
+fabricatr rejects now work, because any two of the four determine the
+draw:</p>
+<div class="sourceCode" id="cb25"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb25-1"><a href="#cb25-1" tabindex="-1"></a>cl <span class="ot">&lt;-</span> <span class="fu">rep</span>(<span class="dv">1</span><span class="sc">:</span><span class="dv">20</span>, <span class="at">each =</span> <span class="dv">10</span>)</span>
+<span id="cb25-2"><a href="#cb25-2" tabindex="-1"></a><span class="fu">sd</span>(<span class="fu">draw_normal_icc</span>(<span class="at">clusters =</span> cl, <span class="at">total_sd =</span> <span class="dv">3</span>, <span class="at">sd_between =</span> <span class="dv">2</span>))</span>
+<span id="cb25-3"><a href="#cb25-3" tabindex="-1"></a><span class="co">#&gt; [1] 3.176661</span></span></code></pre></div>
+</div>
+<div id="n-is-never-a-column" class="section level3">
+<h3><code>N</code> is never a column</h3>
+<p><code>N</code> is injected into the evaluation mask for every column
+expression, so <code>rnorm(N)</code> works everywhere it did before, but
+it is not written into the output. Ask for it explicitly if you want
+it:</p>
+<div class="sourceCode" id="cb26"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb26-1"><a href="#cb26-1" tabindex="-1"></a><span class="fu">fabricate</span>(<span class="at">N =</span> <span class="dv">3</span>, <span class="at">n_obs =</span> N, <span class="at">Y =</span> <span class="fu">rnorm</span>(N))</span>
+<span id="cb26-2"><a href="#cb26-2" tabindex="-1"></a><span class="co">#&gt; # A tibble: 3 × 3</span></span>
+<span id="cb26-3"><a href="#cb26-3" tabindex="-1"></a><span class="co">#&gt;   ID    n_obs     Y</span></span>
+<span id="cb26-4"><a href="#cb26-4" tabindex="-1"></a><span class="co">#&gt;   &lt;chr&gt; &lt;int&gt; &lt;dbl&gt;</span></span>
+<span id="cb26-5"><a href="#cb26-5" tabindex="-1"></a><span class="co">#&gt; 1 1         3 0.483</span></span>
+<span id="cb26-6"><a href="#cb26-6" tabindex="-1"></a><span class="co">#&gt; 2 2         3 1.62 </span></span>
+<span id="cb26-7"><a href="#cb26-7" tabindex="-1"></a><span class="co">#&gt; 3 3         3 1.69</span></span></code></pre></div>
+<p>Beyond tidiness, keeping <code>N</code> out of the frame is what
+allows <code>cross_levels()</code> to work without a name collision
+between the two levels being crossed.</p>
+</div>
+</div>
+<div id="porting-an-existing-script" class="section level2">
+<h2>Porting an existing script</h2>
+<p>Four greps will find everything that needs to change:</p>
+<div class="sourceCode" id="cb27"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb27-1"><a href="#cb27-1" tabindex="-1"></a><span class="co"># nest = FALSE          -&gt; declare_level()</span></span>
+<span id="cb27-2"><a href="#cb27-2" tabindex="-1"></a><span class="co"># join_using(           -&gt; .by = c(&quot;level1&quot;, &quot;level2&quot;)</span></span>
+<span id="cb27-3"><a href="#cb27-3" tabindex="-1"></a><span class="co"># modify_level(... by = -&gt; .by =</span></span>
+<span id="cb27-4"><a href="#cb27-4" tabindex="-1"></a><span class="co"># fabricate(&lt;number&gt;,   -&gt; fabricate(N = &lt;number&gt;,</span></span></code></pre></div>
+<p>Then run the script. Each of the four raises an error naming its
+replacement, so anything that survives a clean run is doing what it did
+before. Nothing else needs checking: ID columns, column types, and
+column order all match fabricatr.</p>
+</div>
+<div id="what-is-new" class="section level2">
+<h2>What is new</h2>
+<p>Level calls and ordinary columns can be mixed in a single
+<code>fabricate()</code> call. fabricatr requires that the arguments be
+either all level calls or none of them, so the following raises
+“Arguments passed to <code>...</code> must either all be calls to create
+or modify levels, or else none of them must be”:</p>
+<div class="sourceCode" id="cb28"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb28-1"><a href="#cb28-1" tabindex="-1"></a><span class="fu">fabricate</span>(</span>
+<span id="cb28-2"><a href="#cb28-2" tabindex="-1"></a>  <span class="at">N =</span> <span class="dv">12</span>,</span>
+<span id="cb28-3"><a href="#cb28-3" tabindex="-1"></a>  <span class="at">cluster =</span> <span class="fu">rep</span>(<span class="dv">1</span><span class="sc">:</span><span class="dv">3</span>, <span class="at">each =</span> <span class="dv">4</span>),</span>
+<span id="cb28-4"><a href="#cb28-4" tabindex="-1"></a>  <span class="at">Y =</span> <span class="fu">rnorm</span>(N),</span>
+<span id="cb28-5"><a href="#cb28-5" tabindex="-1"></a>  <span class="fu">modify_level</span>(<span class="at">cluster_sd =</span> <span class="fu">sd</span>(Y), <span class="at">.by =</span> <span class="st">&quot;cluster&quot;</span>)</span>
+<span id="cb28-6"><a href="#cb28-6" tabindex="-1"></a>)</span>
+<span id="cb28-7"><a href="#cb28-7" tabindex="-1"></a><span class="co">#&gt; # A tibble: 12 × 3</span></span>
+<span id="cb28-8"><a href="#cb28-8" tabindex="-1"></a><span class="co">#&gt;    cluster        Y cluster_sd</span></span>
+<span id="cb28-9"><a href="#cb28-9" tabindex="-1"></a><span class="co">#&gt;      &lt;int&gt;    &lt;dbl&gt;      &lt;dbl&gt;</span></span>
+<span id="cb28-10"><a href="#cb28-10" tabindex="-1"></a><span class="co">#&gt;  1       1  0.00444      0.723</span></span>
+<span id="cb28-11"><a href="#cb28-11" tabindex="-1"></a><span class="co">#&gt;  2       1  0.928        0.723</span></span>
+<span id="cb28-12"><a href="#cb28-12" tabindex="-1"></a><span class="co">#&gt;  3       1  0.731        0.723</span></span>
+<span id="cb28-13"><a href="#cb28-13" tabindex="-1"></a><span class="co">#&gt;  4       1  1.76         0.723</span></span>
+<span id="cb28-14"><a href="#cb28-14" tabindex="-1"></a><span class="co">#&gt;  5       2  1.76         1.62 </span></span>
+<span id="cb28-15"><a href="#cb28-15" tabindex="-1"></a><span class="co">#&gt;  6       2 -0.962        1.62 </span></span>
+<span id="cb28-16"><a href="#cb28-16" tabindex="-1"></a><span class="co">#&gt;  7       2 -0.788        1.62 </span></span>
+<span id="cb28-17"><a href="#cb28-17" tabindex="-1"></a><span class="co">#&gt;  8       2  2.08         1.62 </span></span>
+<span id="cb28-18"><a href="#cb28-18" tabindex="-1"></a><span class="co">#&gt;  9       3  0.446        0.521</span></span>
+<span id="cb28-19"><a href="#cb28-19" tabindex="-1"></a><span class="co">#&gt; 10       3 -0.418        0.521</span></span>
+<span id="cb28-20"><a href="#cb28-20" tabindex="-1"></a><span class="co">#&gt; 11       3  0.575        0.521</span></span>
+<span id="cb28-21"><a href="#cb28-21" tabindex="-1"></a><span class="co">#&gt; 12       3 -0.353        0.521</span></span></code></pre></div>
+<p><code>draw_likert()</code> accepts a manual <code>breaks</code>
+vector. The same call returns all <code>NA</code> under fabricatr
+1.0.2:</p>
+<div class="sourceCode" id="cb29"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb29-1"><a href="#cb29-1" tabindex="-1"></a><span class="fu">fabricate</span>(<span class="at">N =</span> <span class="dv">5</span>, <span class="at">x =</span> <span class="fu">rnorm</span>(N), <span class="at">l =</span> <span class="fu">draw_likert</span>(x, <span class="at">breaks =</span> <span class="fu">c</span>(<span class="sc">-</span><span class="dv">1</span>, <span class="dv">0</span>, <span class="dv">1</span>)))</span>
+<span id="cb29-2"><a href="#cb29-2" tabindex="-1"></a><span class="co">#&gt; # A tibble: 5 × 3</span></span>
+<span id="cb29-3"><a href="#cb29-3" tabindex="-1"></a><span class="co">#&gt;   ID         x     l</span></span>
+<span id="cb29-4"><a href="#cb29-4" tabindex="-1"></a><span class="co">#&gt;   &lt;chr&gt;  &lt;dbl&gt; &lt;int&gt;</span></span>
+<span id="cb29-5"><a href="#cb29-5" tabindex="-1"></a><span class="co">#&gt; 1 1      0.695     3</span></span>
+<span id="cb29-6"><a href="#cb29-6" tabindex="-1"></a><span class="co">#&gt; 2 2     -0.678     2</span></span>
+<span id="cb29-7"><a href="#cb29-7" tabindex="-1"></a><span class="co">#&gt; 3 3      0.589     3</span></span>
+<span id="cb29-8"><a href="#cb29-8" tabindex="-1"></a><span class="co">#&gt; 4 4      1.43      4</span></span>
+<span id="cb29-9"><a href="#cb29-9" tabindex="-1"></a><span class="co">#&gt; 5 5      0.491     3</span></span></code></pre></div>
+<p>And <code>correlate()</code> works with base R random number
+generators, not only with the <code>draw_*</code> family, by mapping
+each <code>r*</code> function to its <code>q*</code> counterpart:</p>
+<div class="sourceCode" id="cb30"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb30-1"><a href="#cb30-1" tabindex="-1"></a>x <span class="ot">&lt;-</span> <span class="fu">rnorm</span>(<span class="dv">200</span>)</span>
+<span id="cb30-2"><a href="#cb30-2" tabindex="-1"></a>y <span class="ot">&lt;-</span> <span class="fu">correlate</span>(rnorm, <span class="at">mean =</span> <span class="dv">0</span>, <span class="at">sd =</span> <span class="dv">1</span>, <span class="at">given =</span> x, <span class="at">rho =</span> <span class="sc">-</span><span class="fl">0.5</span>)</span>
+<span id="cb30-3"><a href="#cb30-3" tabindex="-1"></a><span class="fu">cor</span>(x, y, <span class="at">method =</span> <span class="st">&quot;spearman&quot;</span>)</span>
+<span id="cb30-4"><a href="#cb30-4" tabindex="-1"></a><span class="co">#&gt; [1] -0.4778834</span></span></code></pre></div>
+</div>
+<div id="speed" class="section level2">
+<h2>Speed</h2>
+<p>Median time per call, measured with microbenchmark on an Apple M4 Pro
+under R 4.6.0, fabricatr 1.0.2, dplyr 1.2.1.</p>
+<table>
+<colgroup>
+<col width="20%" />
+<col width="26%" />
+<col width="26%" />
+<col width="26%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>What is being built</th>
+<th align="right">fabricatr</th>
+<th align="right">fabricatrZero</th>
+<th align="right">Speedup</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Flat, <code>N = 100</code>, three columns</td>
+<td align="right">0.19 ms</td>
+<td align="right">0.09 ms</td>
+<td align="right">2.0x</td>
+</tr>
+<tr class="even">
+<td>Flat, <code>N = 5,000</code>, three columns</td>
+<td align="right">0.78 ms</td>
+<td align="right">0.50 ms</td>
+<td align="right">1.5x</td>
+</tr>
+<tr class="odd">
+<td>Flat, <code>N = 200,000</code>, three columns</td>
+<td align="right">25.96 ms</td>
+<td align="right">24.29 ms</td>
+<td align="right">1.1x</td>
+</tr>
+<tr class="even">
+<td>Ten chained columns, <code>N = 500</code></td>
+<td align="right">0.49 ms</td>
+<td align="right">0.23 ms</td>
+<td align="right">2.1x</td>
+</tr>
+<tr class="odd">
+<td>Two levels, 50 villages x 20 citizens</td>
+<td align="right">0.60 ms</td>
+<td align="right">0.21 ms</td>
+<td align="right">2.9x</td>
+</tr>
+<tr class="even">
+<td>Three levels, 20 x 10 x 5</td>
+<td align="right">0.89 ms</td>
+<td align="right">0.27 ms</td>
+<td align="right">3.3x</td>
+</tr>
+<tr class="odd">
+<td>Three levels, 50 x 20 x 20 (20,000 rows)</td>
+<td align="right">6.30 ms</td>
+<td align="right">1.67 ms</td>
+<td align="right">3.8x</td>
+</tr>
+<tr class="even">
+<td>Clustered draw with target ICC, 100 x 20</td>
+<td align="right">0.91 ms</td>
+<td align="right">0.37 ms</td>
+<td align="right">2.5x</td>
+</tr>
+<tr class="odd">
+<td>Potential outcomes plus reveal, <code>N = 1,000</code></td>
+<td align="right">1.04 ms</td>
+<td align="right">0.65 ms</td>
+<td align="right">1.6x</td>
+</tr>
+</tbody>
+</table>
+<p>One change accounts for nearly all of it: intermediate state is a
+plain named list of vectors rather than a tibble, so a level that fans
+out 1,000 parents into 20,000 children is
+<code>lapply(lst, function(v) v[idx])</code> instead of a tibble
+row-subset with its class dispatch, name repair, and validity checks.
+The conversion to a tibble happens exactly once, at the end. A
+three-level design of 20,000 rows takes 63 seconds to build 10,000 times
+under fabricatr and 17 seconds here.</p>
+<p>The gains concentrate where design diagnosis actually spends its
+time, which is hierarchical data. The one row that does not move is flat
+<code>N = 200,000</code>, where the two packages are at parity: at that
+size both spend nearly all their time building the zero-padded ID
+strings, and fabricatrZero pads exactly as fabricatr does.</p>
+</div>
+<div id="why-rewrite-at-all" class="section level2">
+<h2>Why rewrite at all</h2>
+<p>The original fabricatr spends most of its complexity on one question:
+how does a column defined early in a <code>fabricate()</code> call
+become visible to a column defined later? Its answer is a workspace,
+meaning a UUID-keyed environment of data frames, a pointer to the
+“current active df”, column expressions injected with
+<code>rlang::call_modify</code>, and <code>dynGet(&quot;N&quot;)</code> walking
+the dynamic scope to find the row count.</p>
+<p>The tidyverse answer is a named list used as a data mask, and a loop
+over <code>rlang::eval_tidy</code>. The list being built <em>is</em> the
+mask for the next expression, so nothing has to be looked up anywhere
+else. No workspace, no active pointer, no dynamic scoping.</p>
+<p>The level functions return S3 objects that <code>fabricate()</code>
+dispatches on, replacing a string-matching mode dispatcher. Hierarchy is
+built with plain integer indexing into lists rather than repeated data
+frame construction, which is where most of the speed comes from.</p>
+<p>What survives untouched is the statistical content:
+<code>draw_normal_icc()</code>, <code>draw_binary_icc()</code>,
+<code>correlate()</code>, and <code>draw_multivariate()</code> carry
+real algebra with no tidyverse one-liner equivalent, and they were
+ported rather than rewritten. The result is roughly 600 lines against
+about 3,200.</p>
+</div>
+<div id="current-status" class="section level2">
+<h2>Current status</h2>
+<div id="upstream-issues" class="section level3">
+<h3>Upstream issues</h3>
+<p>All eleven issues open on fabricatr were checked by running the
+reporter’s own code under both packages. Eight no longer reproduce here,
+two are documentation bugs in fabricatr’s own vignettes, and one is
+genuinely still open.</p>
+<p>The distinction in the last column is worth reading. Some of these
+never went wrong here, because the rewrite happened not to repeat the
+mistake. Others were wrong here too, and were only found because someone
+had already written the issue up.</p>
+<table>
+<colgroup>
+<col width="33%" />
+<col width="33%" />
+<col width="33%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Issue</th>
+<th>What it reports</th>
+<th>State here</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><a href="https://github.com/DeclareDesign/fabricatr/issues/133">#133</a></td>
+<td><code>total_sd</code> rescales the finished draw rather than being
+solved for jointly</td>
+<td><strong>Fixed</strong>, and it was wrong here too. The one place a
+call gives different numbers than fabricatr; see <a href="#total_sd-is-a-parameter-not-a-rescaling">above</a></td>
+</tr>
+<tr class="even">
+<td><a href="https://github.com/DeclareDesign/fabricatr/issues/149">#149</a></td>
+<td><code>draw_normal_icc()</code> refuses ICC values at or near 0 and
+1</td>
+<td><strong>Fixed</strong>, and it was wrong here too. Full
+<code>[0, 1]</code> range, with both endpoints treated as the degenerate
+cases they are</td>
+</tr>
+<tr class="odd">
+<td><a href="https://github.com/DeclareDesign/fabricatr/issues/158">#158</a></td>
+<td><code>draw_likert()</code> returns a factor, ignores arbitrary
+<code>breaks</code>, and the <code>draw_*</code> functions share one man
+page</td>
+<td>Never reproduced. Integer by default, <code>breaks</code> honoured,
+ten separate man pages</td>
+</tr>
+<tr class="even">
+<td><a href="https://github.com/DeclareDesign/fabricatr/issues/160">#160</a></td>
+<td><code>join()</code> collides with dplyr</td>
+<td>Never reproduced. No such function; <code>.by</code> takes a
+character vector</td>
+</tr>
+<tr class="odd">
+<td><a href="https://github.com/DeclareDesign/fabricatr/issues/165">#165</a></td>
+<td>Data frames should be importable as levels, so two existing datasets
+can be crossed</td>
+<td><strong>Still open.</strong> See below</td>
+</tr>
+<tr class="even">
+<td><a href="https://github.com/DeclareDesign/fabricatr/issues/167">#167</a></td>
+<td><code>modify_level()</code> before a crossed level fails with “the
+variable name is ambiguous”</td>
+<td>Never reproduced</td>
+</tr>
+<tr class="odd">
+<td><a href="https://github.com/DeclareDesign/fabricatr/issues/182">#182</a></td>
+<td>Variable-length hierarchy plus <code>potential_outcomes()</code>
+warns, and errors outright on R 4.2 and later</td>
+<td>Never reproduced</td>
+</tr>
+<tr class="even">
+<td><a href="https://github.com/DeclareDesign/fabricatr/issues/188">#188</a></td>
+<td>A matrix column cannot be referenced as <code>X.1</code> by a later
+expression</td>
+<td><strong>Fixed</strong>, and it was wrong here too, in a different
+way: the matrix was kept whole, so the output had one column where
+fabricatr had three</td>
+</tr>
+<tr class="odd">
+<td><a href="https://github.com/DeclareDesign/fabricatr/issues/189">#189</a></td>
+<td><code>draw_binary_icc()</code> silently pairs the wrong probability
+with each cluster when <code>prob</code> has one value per unit</td>
+<td><strong>Fixed</strong>, and it was wrong here too. A
+<code>prob</code> that is genuinely inconsistent within a cluster now
+errors instead of being quietly misread</td>
+</tr>
+<tr class="even">
+<td><a href="https://github.com/DeclareDesign/fabricatr/issues/191">#191</a></td>
+<td>Asks for a worked <code>copula</code> example in the
+documentation</td>
+<td>Not applicable. <code>draw_multivariate()</code> takes the same
+<code>rMvdc()</code> formula, so the example in the issue transfers
+unchanged</td>
+</tr>
+<tr class="odd">
+<td><a href="https://github.com/DeclareDesign/fabricatr/issues/193">#193</a></td>
+<td>The vignettes document a <code>type</code> argument to
+<code>draw_likert()</code> that does not exist</td>
+<td>Not applicable. <code>draw_likert()</code> has <code>bins</code> and
+<code>breaks</code>, and these pages are new</td>
+</tr>
+</tbody>
+</table>
+<p>Four of the eight were live defects here, found by reading someone
+else’s bug report rather than by testing. That is the argument for going
+through an upstream issue tracker after a rewrite, and not only the
+parts of it you expect to have inherited.</p>
+<p><strong>What is still open.</strong> <a href="https://github.com/DeclareDesign/fabricatr/issues/165">#165</a>
+wants to import existing data frames as levels, so that a real sample of
+units and a real set of periods can be brought in separately and
+crossed. <code>fabricate(data = df, ...)</code> covers the single-frame
+case, and <code>declare_level()</code> is the right shape for the rest,
+but nothing here imports a data frame as a level. A prototype
+<code>import_level()</code> works in about twenty lines; the open design
+question is whether an imported frame’s own key should become the level
+ID rather than a synthetic one appearing beside it.</p>
+</div>
+<div id="known-gaps" class="section level3">
+<h3>Known gaps</h3>
+<p>None outstanding. Three items were carried as gaps until they were
+checked against fabricatr directly, and checking them turned up two real
+defects rather than the missing features they were filed as:</p>
+<ul>
+<li><code>resample_data(unique_labels = TRUE)</code> produced malformed
+labels, <code>&quot;_2_1&quot;</code> where fabricatr gives <code>&quot;2_1&quot;</code>,
+and doubled the separator when nesting, <code>&quot;_2_1__06_1&quot;</code>
+against <code>&quot;2_1_06_1&quot;</code>. The unique-label columns also came out
+innermost first. Both fixed, and the output now matches fabricatr column
+for column.</li>
+<li><code>draw_quantile()</code> was at parity on values but returned an
+<em>ordered</em> factor where fabricatr returns an unordered one.
+Ordering is not cosmetic here: <code>lm(Y ~ q)</code> on an ordered
+factor fits polynomial contrasts (<code>q.L</code>, <code>q.Q</code>,
+<code>q.C</code>) instead of treatment contrasts (<code>q2</code>,
+<code>q3</code>, <code>q4</code>), so the same script would have
+reported different coefficients under the two packages without saying
+why. Now unordered.</li>
+<li><code>sigma</code> in <code>link_levels()</code> beyond two levels
+was in fact correct: a three-level draw is identical to fabricatr’s,
+seed for seed, down to every ID triple. What was missing was validation.
+A matrix that is not positive semi-definite used to reach
+<code>chol(pivot = TRUE)</code>, which warns and returns a decomposition
+carrying none of the requested structure. Non-PSD matrices, entries
+outside <code>[-1, 1]</code>, wrong dimensions, asymmetry, and a single
+negative <code>rho</code> across three or more levels are now all
+errors.</li>
+</ul>
+<p>One deliberate extension is worth knowing about.
+<code>draw_ordered()</code>, <code>draw_likert()</code>, and
+<code>draw_categorical()</code> accept a <code>labels</code> argument
+that fabricatr does not have, and return an ordered factor when you use
+it. Nothing in fabricatr is contradicted, since the call cannot be
+written there at all, but an ordered factor does change which contrasts
+a model formula picks. Leave <code>labels</code> off if you want the
+integer codes.</p>
+<p>Reports of any behavior that differs from fabricatr and is not listed
+in this vignette are the most useful thing you can send back.</p>
+</div>
+</div>
+
+
+
+<!-- code folding -->
+
+
+<!-- dynamically load mathjax for compatibility with self-contained -->
+<script>
+  (function () {
+    var script = document.createElement("script");
+    script.type = "text/javascript";
+    script.src  = "https://mathjax.rstudio.com/latest/MathJax.js?config=TeX-AMS-MML_HTMLorMML";
+    document.getElementsByTagName("head")[0].appendChild(script);
+  })();
+</script>
+
+</body>
+</html>
